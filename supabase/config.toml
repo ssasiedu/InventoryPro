@@ -1,0 +1,63 @@
+# Supabase CLI configuration for local development (`supabase start`).
+project_id = "inventorypro"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+jwt_expiry = 3600
+enable_signup = false
+minimum_password_length = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "10MiB"
+
+[realtime]
+enabled = true
+
+[edge_runtime]
+enabled = true
+policy = "per_worker"
+
+# Functions that are reached without a user JWT do their own checks (token in URL/body, OTP, service role).
+[functions.hubtel-callback]
+verify_jwt = false
+[functions.sms-worker]
+verify_jwt = false
+[functions.otp-request]
+verify_jwt = false
+[functions.otp-verify]
+verify_jwt = false
+[functions.waybill-link]
+verify_jwt = false
+[functions.hubtel-checkout]
+verify_jwt = false
+[functions.hubtel-receive-money]
+verify_jwt = false
+[functions.hubtel-status-check]
+verify_jwt = false
+[functions.send-sms]
+verify_jwt = true
+[functions.scheduled-jobs]
+verify_jwt = true
+[functions.admin-users]
+verify_jwt = true

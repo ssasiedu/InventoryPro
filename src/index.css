@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Brand variables (RGB triplets). Overwritten at runtime by applyTheme() from Settings → Branding. */
+:root {
+  --primary: 15 118 110; --primary-fg: 255 255 255;
+  --secondary: 30 41 59; --secondary-fg: 255 255 255;
+  --accent: 245 158 11; --accent-fg: 15 23 42;
+  --surface: 248 250 252; --muted: 241 245 249; --border: 226 232 240;
+  --fg: 15 23 42; --fg-muted: 71 85 105;
+  --radius: 0.5rem; --font: 'Inter';
+  --row-h: 2.75rem;
+}
+.dark {
+  --surface: 15 23 42; --muted: 30 41 59; --border: 51 65 85;
+  --fg: 241 245 249; --fg-muted: 148 163 184;
+}
+:root[data-density='compact'] { --row-h: 2.25rem; }
+
+@layer base {
+  html { font-family: var(--font), system-ui, sans-serif; }
+  body { @apply bg-surface text-fg; }
+  :focus-visible { outline: 2px solid rgb(var(--primary)); outline-offset: 2px; }
+  input, select, textarea { @apply text-fg; }
+}
+
+@layer components {
+  .card { @apply rounded-brand border border-border bg-white dark:bg-slate-900; }
+  .input { @apply min-h-touch w-full rounded-brand border border-border bg-white px-3 text-sm dark:bg-slate-900 disabled:bg-muted disabled:text-fg-muted; }
+  .label { @apply mb-1 block text-xs font-medium text-fg-muted; }
+  .table-row { height: var(--row-h); }
+  .num { @apply text-right tabular-nums; }
+}
+
+/* ---------------- printing (A4 and thermal 80 mm / 58 mm) ---------------- */
+.print-only { display: none; }
+@media print {
+  body * { visibility: hidden; }
+  .print-area, .print-area * { visibility: visible; }
+  .print-area { position: absolute; inset: 0; display: block !important; color: #000; background: #fff; }
+  .no-print { display: none !important; }
+  body[data-print='pos80'] .print-area { width: 74mm; font-size: 11px; }
+  body[data-print='pos58'] .print-area { width: 54mm; font-size: 10px; }
+  body[data-print='a4'] .print-area { font-size: 12px; }
+  .watermark { position: fixed; top: 40%; left: 10%; transform: rotate(-30deg); font-size: 96px; opacity: 0.08; font-weight: 800; }
+}
