@@ -9,21 +9,14 @@ do $$
 declare f record;
 begin
   for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.prokind = 'f'
+           where n.nspname = 'public' and p.prokind = 'f' and p.proowner = (select oid from pg_roles where rolname = current_user)
+             and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')
              and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) c where c like 'search_path=%') loop
     execute format('alter function %s set search_path = public, extensions', f.sig);
   end loop;
 end $$;
 
--- Posting functions run with the posting flag on (restored automatically when they return).
-do $$
-declare f record;
-begin
-  for f in select p.oid::regprocedure as sig from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.prosrc like '%begin_posting()%' and p.proname <> 'begin_posting' loop
-    execute format('alter function %s set inventorypro.posting = ''on''', f.sig);
-  end loop;
-end $$;
+-- (Posting functions switch the posting flag on themselves through begin_posting(); see 0023_posting_flag.sql.)
 
 revoke execute on all functions in schema public from public, anon;
 grant execute on all functions in schema public to authenticated, service_role;
