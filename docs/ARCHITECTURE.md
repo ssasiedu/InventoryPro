@@ -68,7 +68,8 @@ Migrations (applied in name order):
 | 0020_portal_admin | bootstrap, staff user admin, session payload (`my_session`), online store and portal functions, warranty lookup, demo reset, backup table list, `cancel_document` |
 | 0021_org_defaults | permission catalogue, `seed_org_defaults` (roles, Ghana chart of accounts, posting rules, taxes, tiers, terms, approval rules, settings, SMS templates, CRM stages, SLA, survey, fiscal year), `create_branch` |
 | 0022_additions | waybill re-send, driver fuel requests, store product page, public invoice payments, atomic master-data import, driver waybill and selfie storage policies |
-| 0099_privileges | must stay last: fixes `search_path`, sets the posting flag on posting functions, revokes EXECUTE from `anon`/`public`, revokes internal helpers from `authenticated`, grants the token endpoints to `anon`, re-checks RLS |
+| 0023_posting_flag | posting functions switch the posting flag on themselves (`begin_posting()`); `posting_active()` is true only while that posting function is running — works without superuser rights on hosted Supabase |
+| 0099_privileges | must stay last: fixes `search_path`, revokes EXECUTE from `anon`/`public`, revokes internal helpers from `authenticated`, grants the token endpoints to `anon`, re-checks RLS |
 
 ## 3. Branch scoping and RLS
 

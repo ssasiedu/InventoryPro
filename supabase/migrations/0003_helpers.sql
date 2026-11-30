@@ -239,8 +239,7 @@ begin
   raise exception '% is append-only', tg_table_name using errcode = '55000';
 end $$;
 
--- Posting functions carry "SET inventorypro.posting = on" (applied in 0099_privileges.sql), so the flag is on only while
--- such a function runs and is restored when it returns. begin_posting() asserts that the flag is set.
+-- Superseded by 0023_posting_flag.sql: begin_posting() now sets the flag for the current statement itself.
 create or replace function begin_posting() returns void
 language plpgsql as $$
 begin

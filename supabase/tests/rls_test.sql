@@ -110,6 +110,15 @@ begin
 end $$;
 
 reset role;
+-- the posting flag cannot be switched on by app users, and a hand-set flag does nothing outside a posting function
+do $$
+declare v_err text; v_line uuid := (select l.id from stock_document_lines l join stock_documents d on d.id = l.doc_id where d.status = 'posted' limit 1);
+begin
+  perform pg_temp.ok(not has_function_privilege('authenticated', 'begin_posting()', 'execute'), 'app users cannot call begin_posting');
+  perform set_config('inventorypro.posting', statement_timestamp()::text || '|post_stock_document', true);
+  begin update stock_document_lines set qty = qty + 1 where id = v_line; exception when others then v_err := sqlerrm; end;
+  perform pg_temp.ok(v_line is null or v_err like '%cannot be changed%', 'a forged posting flag does not unlock posted lines');
+end $$;
 do $$
 declare v text;
 begin
